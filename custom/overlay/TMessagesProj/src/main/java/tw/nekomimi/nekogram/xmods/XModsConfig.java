@@ -12,7 +12,6 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
 
 import java.util.ArrayList;
-import java.util.Locale;
 
 import tw.nekomimi.nekogram.config.ConfigItem;
 
@@ -73,14 +72,10 @@ public class XModsConfig {
     public static final XConfigItem userInfoSaverEnabled = add("xmodsUserInfoSaverEnabled", configTypeBool, true);
 
     public static final XConfigItem mediaTransformerEnabled = add("xmodsMediaTransformerEnabled", configTypeBool, true);
-    public static final XConfigItem mtBlurEnabled = add("xmodsMTBlurEnabled", configTypeBool, false);
-    public static final XConfigItem mtPlaneEnabled = add("xmodsMTPlaneEnabled", configTypeBool, false);
-    public static final XConfigItem mtTextEnabled = add("xmodsMTTextEnabled", configTypeBool, false);
-    public static final XConfigItem mtVoiceWaveformEnabled = add("xmodsMTVoiceWaveformEnabled", configTypeBool, false);
-    public static final XConfigItem mtVignetteColor = add("xmodsMTVignetteColor", configTypeString, "#000000");
-    public static final XConfigItem mtVignetteAlpha = add("xmodsMTVignetteAlpha", configTypeInt, 25);
-    public static final XConfigItem mtCropH = add("xmodsMTCropH", configTypeFloat, 50f);
-    public static final XConfigItem mtCropV = add("xmodsMTCropV", configTypeFloat, 50f);
+    public static final XConfigItem mtRoundSize = add("xmodsMTRoundSize", configTypeInt, 3);
+    public static final XConfigItem mtVoiceBitrate = add("xmodsMTVoiceBitrateIndex", configTypeInt, 3);
+    public static final int[] ROUND_SIZES = {240, 384, 480, 640};
+    public static final int[] VOICE_BITRATES = {32, 64, 96, 128};
 
     public static final XConfigItem spyPrivateChats = add("xmodsSpyPrivateChats", configTypeBool, true);
     public static final XConfigItem spyBots = add("xmodsSpyBots", configTypeBool, true);
@@ -90,6 +85,9 @@ public class XModsConfig {
     public static final XConfigItem deletedDialogsHideLastMsg = add("xmodsDeletedDialogsHideLastMsg", configTypeBool, true);
     public static final XConfigItem deletedDialogsHideInForward = add("xmodsDeletedDialogsHideInForward", configTypeBool, true);
     public static final XConfigItem deletedDialogsConfirmForward = add("xmodsDeletedDialogsConfirmForward", configTypeBool, true);
+
+    public static final XConfigItem hideAccountsEnabled = add("xmodsHideAccounts", configTypeBool, true);
+    public static final XConfigItem hiddenAccountIds = add("xmodsHiddenAccountIds", configTypeString, "");
 
     static {
         load();
@@ -161,52 +159,14 @@ public class XModsConfig {
         return Math.max(1, Math.min(3600, val));
     }
 
-    public static int getVignetteAlpha() {
+    public static int getRoundSize() {
         ensureLoaded();
-        int val = mtVignetteAlpha.Int();
-        return Math.max(0, Math.min(100, val));
+        return ROUND_SIZES[Math.max(0, Math.min(ROUND_SIZES.length - 1, mtRoundSize.Int()))];
     }
 
-    public static String getVignetteHex() {
+    public static int getVoiceBitrate() {
         ensureLoaded();
-        return sanitizeHex(mtVignetteColor.String());
+        return VOICE_BITRATES[Math.max(0, Math.min(VOICE_BITRATES.length - 1, mtVoiceBitrate.Int()))] * 1000;
     }
 
-    public static float getCropH() {
-        ensureLoaded();
-        float v = mtCropH.Float();
-        return Math.max(0f, Math.min(100f, v));
-    }
-
-    public static float getCropV() {
-        ensureLoaded();
-        float v = mtCropV.Float();
-        return Math.max(0f, Math.min(100f, v));
-    }
-
-    public static String sanitizeHex(String raw) {
-        if (raw == null) {
-            return "#000000";
-        }
-        String clean = raw.trim().replace("#", "").toUpperCase(Locale.ROOT);
-        if (clean.length() == 3) {
-            clean = "" + clean.charAt(0) + clean.charAt(0)
-                    + clean.charAt(1) + clean.charAt(1)
-                    + clean.charAt(2) + clean.charAt(2);
-        }
-        if (clean.length() == 8) {
-            clean = clean.substring(2);
-        }
-        if (clean.length() != 6) {
-            return "#000000";
-        }
-        for (int i = 0; i < 6; i++) {
-            char c = clean.charAt(i);
-            boolean hex = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F');
-            if (!hex) {
-                return "#000000";
-            }
-        }
-        return "#" + clean;
-    }
 }

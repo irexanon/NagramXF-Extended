@@ -5,7 +5,7 @@ TARGET_DIR="${1:-.}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OVERLAY_DIR="${SCRIPT_DIR}/overlay"
 
-echo "[xmods] Applying X-Mods overlay to ${TARGET_DIR}..."
+echo "[NXF-Extended] Applying NXF-Extended overlay to ${TARGET_DIR}..."
 cp -rv "${OVERLAY_DIR}/TMessagesProj" "${TARGET_DIR}/"
 
 python3 - "${TARGET_DIR}" "${SCRIPT_DIR}" <<'PYEOF'
@@ -20,7 +20,7 @@ script_dir = sys.argv[2]
 old_xmods_xml = os.path.join(root, "TMessagesProj/src/main/res/values/xmods_strings.xml")
 if os.path.exists(old_xmods_xml):
     os.remove(old_xmods_xml)
-    print("[xmods] Removed standalone xmods_strings.xml")
+    print("[NXF-Extended] Removed standalone xmods_strings.xml")
 
 src_xmods_xml = os.path.join(script_dir, "xmods_strings.xml")
 with open(src_xmods_xml, "r", encoding="utf-8") as f:
@@ -28,7 +28,7 @@ with open(src_xmods_xml, "r", encoding="utf-8") as f:
 
 xmods_entries = [line.rstrip() for line in xmods_xml_text.splitlines() if "<string " in line]
 if not xmods_entries:
-    raise AssertionError("[xmods] No <string> entries found in xmods_strings.xml")
+    raise AssertionError("[NXF-Extended] No <string> entries found in xmods_strings.xml")
 
 block = "\n".join(xmods_entries)
 
@@ -40,7 +40,7 @@ for entry in xmods_entries:
     name = re.search(r'name="([^"]+)"', entry).group(1)
     naxf_src = re.sub(r'^[ \t]*<string name="%s">.*?</string>\n' % re.escape(name), "", naxf_src, flags=re.M)
 if "</resources>" not in naxf_src:
-    raise AssertionError("[xmods] Missing </resources> in strings_naxf.xml")
+    raise AssertionError("[NXF-Extended] Missing </resources> in strings_naxf.xml")
 naxf_src = naxf_src.replace("</resources>", block + "\n</resources>", 1)
 
 with open(naxf_path, "w", encoding="utf-8") as f:
@@ -55,8 +55,8 @@ for el in merged_root.findall("string"):
         dups.append(nm)
     seen.add(nm)
 if dups:
-    raise AssertionError(f"[xmods] Duplicate string names in strings_naxf.xml: {dups}")
-print(f"[xmods] Injected {len(xmods_entries)} strings into strings_naxf.xml")
+    raise AssertionError(f"[NXF-Extended] Duplicate string names in strings_naxf.xml: {dups}")
+print(f"[NXF-Extended] Injected {len(xmods_entries)} strings into strings_naxf.xml")
 
 
 def patch_file(rel_path, operations):
@@ -67,32 +67,32 @@ def patch_file(rel_path, operations):
     for desc, mode, anchor, replacement in operations:
         if mode == "once":
             if replacement in src:
-                print(f"[xmods] already applied ({rel_path}): {desc}")
+                print(f"[NXF-Extended] already applied ({rel_path}): {desc}")
                 continue
             count = src.count(anchor)
             if count != 1:
                 raise AssertionError(
-                    f"[xmods] Anchor count={count} (expected 1) in {rel_path} for '{desc}':\n{anchor}"
+                    f"[NXF-Extended] Anchor count={count} (expected 1) in {rel_path} for '{desc}':\n{anchor}"
                 )
             src = src.replace(anchor, replacement, 1)
         elif mode == "replace_exact":
             if replacement in src:
-                print(f"[xmods] already applied ({rel_path}): {desc}")
+                print(f"[NXF-Extended] already applied ({rel_path}): {desc}")
                 continue
             count = src.count(anchor)
             if count != 1:
                 raise AssertionError(
-                    f"[xmods] Anchor count={count} (expected 1) in {rel_path} for '{desc}':\n{anchor}"
+                    f"[NXF-Extended] Anchor count={count} (expected 1) in {rel_path} for '{desc}':\n{anchor}"
                 )
             src = src.replace(anchor, replacement, 1)
         elif mode == "all":
             if replacement in src and anchor not in src:
-                print(f"[xmods] already applied ({rel_path}): {desc}")
+                print(f"[NXF-Extended] already applied ({rel_path}): {desc}")
                 continue
             count = src.count(anchor)
             if count < 1:
                 raise AssertionError(
-                    f"[xmods] Anchor count={count} (expected >= 1) in {rel_path} for '{desc}':\n{anchor}"
+                    f"[NXF-Extended] Anchor count={count} (expected >= 1) in {rel_path} for '{desc}':\n{anchor}"
                 )
             src = src.replace(anchor, replacement)
         else:
@@ -100,7 +100,7 @@ def patch_file(rel_path, operations):
 
     with open(full_path, "w", encoding="utf-8") as f:
         f.write(src)
-    print(f"[xmods] Patched {rel_path}")
+    print(f"[NXF-Extended] Patched {rel_path}")
 
 
 patch_file(
@@ -149,7 +149,7 @@ patch_file(
     "TMessagesProj/src/main/java/tw/nekomimi/nekogram/helpers/SettingsHelper.java",
     [
         (
-            "import X-Mods activities",
+            "import NXF-Extended activities",
             "once",
             "import tw.nekomimi.nekogram.filters.RegexFiltersSettingActivity;",
             "import tw.nekomimi.nekogram.filters.RegexFiltersSettingActivity;\n"
@@ -183,7 +183,7 @@ patch_file(
             "                case \"translator\":",
         ),
         (
-            "add XMods pages to search array",
+            "add Extended pages to search array",
             "once",
             "                new NekoTranslatorSettingsActivity(),\n"
             "                // 子设置页：入口行已在父页面可搜，这里只补充索引其内部选项。\n"
@@ -228,6 +228,12 @@ patch_file(
             "            if (folderId == 1 || filterTabsView != null && getFilterTabsVisibilityFactor(false) > 0.5f && (filterTabsView.currentTabIsDefault() || XModsConfig.addToFolderAllTabs.Bool()) && !FiltersListBottomSheet.getCanAddDialogFilters(this, selectedDialogs).isEmpty()) {",
         ),
         (
+            "Feature 2: offset story avatars when home drawer is enabled",
+            "once",
+            "        dialogStoriesCell.setMenuItemsOffset(isArchive() ? dp(68) : dpf2(16.66f));",
+            "        dialogStoriesCell.setMenuItemsOffset((isArchive() || (useHomeDrawer() && XModsConfig.classicStoriesHeader.Bool())) ? dp(68) : dpf2(16.66f));",
+        ),
+        (
             "Feature 2: refresh classic stories header onResume",
             "once",
             "    public void onResume() {\n"
@@ -236,18 +242,12 @@ patch_file(
             "    public void onResume() {\n"
             "        super.onResume();\n"
             "        if (dialogStoriesCell != null) {\n"
-            "            dialogStoriesCell.setMenuItemsOffset((isArchive() || useHomeDrawer()) ? dp(68) : dpf2(16.66f));\n"
+            "            dialogStoriesCell.setMenuItemsOffset((isArchive() || (useHomeDrawer() && XModsConfig.classicStoriesHeader.Bool())) ? dp(68) : dpf2(16.66f));\n"
             "            if (dialogStoriesCellVisible) {\n"
             "                dialogStoriesCell.updateItems(false, true);\n"
             "            }\n"
             "        }\n"
             "        updateHomeDrawerAvailability();",
-        ),
-        (
-            "Feature 2: offset story avatars when home drawer is enabled",
-            "once",
-            "        dialogStoriesCell.setMenuItemsOffset(isArchive() ? dp(68) : dpf2(16.66f));",
-            "        dialogStoriesCell.setMenuItemsOffset((isArchive() || useHomeDrawer()) ? dp(68) : dpf2(16.66f));",
         ),
         (
             "Feature 10: hide deleted dialogs in forward list",
@@ -615,7 +615,7 @@ patch_file(
     "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
     [
         (
-            "import X-Mods helpers",
+            "import NXF-Extended helpers",
             "once",
             "import tw.nekomimi.nekogram.NekoConfig;",
             "import tw.nekomimi.nekogram.NekoConfig;\n"
@@ -747,7 +747,18 @@ patch_file(
             "    private native void stopRecord();\n"
             "    public int xStartRecord(String path, int sampleRate) { return startRecord(path, sampleRate); }\n"
             "    public int xWriteFrame(ByteBuffer frame, int len) { return writeFrame(frame, len); }\n"
-            "    public void xStopRecord() { stopRecord(); }",
+            "    public void xStopRecord() { stopRecord(); }\n"
+            "    private native void xSetRecordBitrate(int value);\n"
+            "    public void xEncodeOnRecordQueue(int bitrate, Runnable task) {\n"
+            "        recordQueue.postRunnable(() -> {\n"
+            "            xSetRecordBitrate(bitrate);\n"
+            "            try {\n"
+            "                task.run();\n"
+            "            } finally {\n"
+            "                xSetRecordBitrate(30 * 1024);\n"
+            "            }\n"
+            "        });\n"
+            "    }",
         ),
     ],
 )
@@ -766,7 +777,7 @@ patch_file(
             "once",
             "            if (options.getItemsCount() == 0) return false;\n\n"
             "            options.setGravity(Gravity.RIGHT).show();",
-            "            XMediaTransformer.addPhotoViewerOptions(options, isCurrentVideo);\n"
+            "            XMediaTransformer.addPhotoViewerOptions(options, isCurrentVideo, parentChatActivity);\n"
             "            if (options.getItemsCount() == 0) return false;\n\n"
             "            options.setGravity(Gravity.RIGHT).show();",
         ),
@@ -777,9 +788,6 @@ patch_file(
             "            if (videoEditedInfo != null) {",
             "            if (!replace && XMediaTransformer.handlePhotoViewerSend(this, imagesArrLocals, currentIndex, videoEditedInfo, parentChatActivity, currentAccount, notify, scheduleDate, scheduleRepeatPeriod)) {\n"
             "                doneButtonPressed = false;\n"
-            "                if (closePhotoAfterSelect) {\n"
-            "                    closePhoto(false, false);\n"
-            "                }\n"
             "                return;\n"
             "            }\n"
             "            doneButtonPressed = true;\n"
@@ -789,6 +797,9 @@ patch_file(
             "add xTriggerSend helper method",
             "once",
             "    private boolean canUseViewerForward(MessageObject messageObject, boolean noforwards) {",
+            "    public void xPause() {\n"
+            "        pauseVideoOrWeb();\n"
+            "    }\n\n"
             "    public void xTriggerSend() {\n"
             "        sendPressed(!AyuGhostController.getInstance(UserConfig.selectedAccount).isSendWithoutSound(), 0, 0);\n"
             "    }\n\n"
@@ -819,30 +830,6 @@ patch_file(
             "            );\n"
             "            options.setupSelectors();\n"
             "            messageSendPreview.setItemOptions(options);",
-        ),
-    ],
-)
-
-patch_file(
-    "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java",
-    [
-        (
-            "import XMediaTransformer",
-            "once",
-            "import tw.nekomimi.nekogram.NekoConfig;",
-            "import tw.nekomimi.nekogram.NekoConfig;\nimport tw.nekomimi.nekogram.xmods.XMediaTransformer;",
-        ),
-        (
-            "hook sendMessage(SendMessageParams)",
-            "once",
-            "        sendMessageParams = PluginsController.getInstance().executeSendMessageHook(currentAccount, sendMessageParams);\n"
-            "        if (sendMessageParams == null) {\n"
-            "            return;\n"
-            "        }",
-            "        sendMessageParams = PluginsController.getInstance().executeSendMessageHook(currentAccount, sendMessageParams);\n"
-            "        if (sendMessageParams == null || XMediaTransformer.onSendMessage(currentAccount, sendMessageParams)) {\n"
-            "            return;\n"
-            "        }",
         ),
     ],
 )
@@ -1366,5 +1353,377 @@ patch_file(
     ],
 )
 
-print("[xmods] All X-Mods source patches applied cleanly.")
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/messenger/VideoEditedInfo.java",
+    [
+        ('video note mask flag', "once",
+         r"""    public boolean roundVideo;
+""",
+         r"""    public boolean roundVideo;
+    public boolean xRoundMask;
+"""),
+        ('persist mask flag', "once",
+         r"""            filters = Utilities.bytesToHex(serializedData.toByteArray());
+""",
+         r"""            if (xRoundMask) {
+                serializedData.writeInt32(0x584D534B);
+            }
+            filters = Utilities.bytesToHex(serializedData.toByteArray());
+"""),
+        ('no source autoplay while the mask is applied', "once",
+         r"""    public boolean canAutoPlaySourceVideo() {
+        return roundVideo;
+""",
+         r"""    public boolean canAutoPlaySourceVideo() {
+        return roundVideo && !xRoundMask;
+"""),
+        ('restore mask flag', "once",
+         r"""                        serializedData.cleanup();
+""",
+         r"""                        if (serializedData.remaining() >= 4 && serializedData.readInt32(false) == 0x584D534B) {
+                            xRoundMask = true;
+                        }
+                        serializedData.cleanup();
+"""),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/messenger/video/MediaCodecVideoConvertor.java",
+    [
+        ('mask param field', "once",
+         r"""        boolean isRound;
+""",
+         r"""        boolean isRound;
+        boolean xRoundMask;
+"""),
+        ('mask param copy', "once",
+         r"""            params.isRound = info.roundVideo;
+""",
+         r"""            params.isRound = info.roundVideo;
+            params.xRoundMask = info.xRoundMask;
+"""),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/messenger/video/OutputSurface.java",
+    [
+        ('mask field', "once",
+         r"""    private TextureRenderer mTextureRender;
+""",
+         r"""    private TextureRenderer mTextureRender;
+    private org.telegram.utils.recorder.round.XRoundMask xRoundMask;
+"""),
+        ('create mask', "once",
+         r"""        mTextureRender.surfaceCreated();
+""",
+         r"""        mTextureRender.surfaceCreated();
+        if (params.xRoundMask) {
+            xRoundMask = new org.telegram.utils.recorder.round.XRoundMask(w);
+        }
+"""),
+        ('draw mask', "once",
+         r"""        mTextureRender.drawFrame(mSurfaceTexture, time);
+""",
+         r"""        mTextureRender.drawFrame(mSurfaceTexture, time);
+        if (xRoundMask != null) {
+            xRoundMask.draw(time);
+        }
+"""),
+        ('release mask', "once",
+         r"""        if (mTextureRender != null) {
+            mTextureRender.release();
+""",
+         r"""        if (xRoundMask != null) {
+            xRoundMask.release();
+            xRoundMask = null;
+        }
+        if (mTextureRender != null) {
+            mTextureRender.release();
+"""),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java",
+    [
+        ('2D input switch', "once",
+         r"""    private static final int LOGO_FRAME_COUNT = 27;
+""",
+         r"""    private static final int LOGO_FRAME_COUNT = 27;
+    static final ThreadLocal<Boolean> X_SAMPLER_2D = new ThreadLocal<>();
+    private final boolean xSampler2d = Boolean.TRUE.equals(X_SAMPLER_2D.get());
+"""),
+        ('2D shaders', "once",
+         r"""    private static int createShader(int type, @NonNull String source) {
+""",
+         r"""    private static int createShader(int type, @NonNull String source) {
+        if (Boolean.TRUE.equals(X_SAMPLER_2D.get())) {
+            source = source.replace("#extension GL_OES_EGL_image_external : require\n", "")
+                    .replace("samplerExternalOES", "sampler2D");
+        }
+"""),
+        ('bind 2D input', "once",
+         r"""    private static void bindExternalTexture(int unit, int texture) {
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0 + unit);
+        GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, texture);
+""",
+         r"""    private void bindExternalTexture(int unit, int texture) {
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0 + unit);
+        GLES20.glBindTexture(xSampler2d ? GLES20.GL_TEXTURE_2D : GLES11Ext.GL_TEXTURE_EXTERNAL_OES, texture);
+"""),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/jni/audio.c",
+    [
+        ('mutable opus bitrate', "once",
+         r"""
+const opus_int32 bitrate = 30 * 1024;
+""",
+         r"""
+opus_int32 bitrate = 30 * 1024;
+"""),
+        ('opus bitrate setter', "once",
+         r"""JNIEXPORT jint Java_org_telegram_messenger_MediaController_isOpusFile(""",
+         r"""JNIEXPORT void Java_org_telegram_messenger_MediaController_xSetRecordBitrate(JNIEnv *env, jobject obj, jint value) {
+    bitrate = value;
+}
+
+JNIEXPORT jint Java_org_telegram_messenger_MediaController_isOpusFile("""),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java",
+    [
+        ('cropped thumbnail for edited video notes', "all",
+         r"""                    if (videoEditedInfo != null && videoEditedInfo.notReadyYet) {
+                        thumb = videoEditedInfo.thumb;
+""",
+         r"""                    if (videoEditedInfo != null && (videoEditedInfo.notReadyYet || videoEditedInfo.xRoundMask)) {
+                        thumb = videoEditedInfo.thumb;
+"""),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java",
+    [
+        (
+            'import XMediaTransformer',
+            "once",
+            'import android.widget.TextView;',
+            'import android.widget.TextView;\nimport tw.nekomimi.nekogram.xmods.XMediaTransformer;',
+        ),
+        (
+            'header menu: add round items',
+            "once",
+            '        parentAlert.selectedMenuItem.setFitSubItems(true);\n',
+            '        XMediaTransformer.addHeaderItems(parentAlert.selectedMenuItem);\n        parentAlert.selectedMenuItem.setFitSubItems(true);\n',
+        ),
+        (
+            'header menu: show for videos',
+            "once",
+            '    public void onSelectedItemsCountChanged(int count) {\n',
+            '    public void onSelectedItemsCountChanged(int count) {\n        XMediaTransformer.updateHeaderItems(parentAlert.selectedMenuItem, parentAlert.editingMessageObject == null ? selectedPhotos : new HashMap<>(), parentAlert.getBaseFragment());\n',
+        ),
+        (
+            'header menu: hide with layout',
+            "once",
+            '    public void onHide() {\n        isHidden = true;\n',
+            '    public void onHide() {\n        isHidden = true;\n        XMediaTransformer.hideHeaderItems(parentAlert.selectedMenuItem);\n',
+        ),
+        (
+            'header menu: handle click',
+            "once",
+            '    public void onMenuItemClick(int id) {\n',
+            '    public void onMenuItemClick(int id) {\n        if (XMediaTransformer.onHeaderItem(id, parentAlert, this)) {\n            parentAlert.closeHeaderMenu();\n            return;\n        }\n',
+        ),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/ui/Adapters/DrawerLayoutAdapter.java",
+    [
+        (
+            'import XHideAccounts',
+            "once",
+            'package org.telegram.ui.Adapters;\n',
+            'package org.telegram.ui.Adapters;\n\nimport tw.nekomimi.nekogram.xmods.XHideAccounts;\n',
+        ),
+        (
+            'hide accounts: account list',
+            "once",
+            'if (PasscodeHelper.isAccountHidden(a)) continue;',
+            'if (PasscodeHelper.isAccountHidden(a) || XHideAccounts.isHidden(a)) continue;',
+        ),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
+    [
+        (
+            'import XHideAccounts',
+            "once",
+            'package org.telegram.ui;\n',
+            'package org.telegram.ui;\n\nimport tw.nekomimi.nekogram.xmods.XHideAccounts;\n',
+        ),
+        (
+            'hide accounts: account list',
+            "once",
+            'if (PasscodeHelper.isAccountHidden(a)) continue;',
+            'if (PasscodeHelper.isAccountHidden(a) || XHideAccounts.isHidden(a)) continue;',
+        ),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
+    [
+        (
+            'import XHideAccounts',
+            "once",
+            'package org.telegram.ui;\n',
+            'package org.telegram.ui;\n\nimport tw.nekomimi.nekogram.xmods.XHideAccounts;\n',
+        ),
+        (
+            'hide accounts: account list',
+            "once",
+            'if (PasscodeHelper.isAccountHidden(a)) continue;',
+            'if (PasscodeHelper.isAccountHidden(a) || XHideAccounts.isHidden(a)) continue;',
+        ),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java",
+    [
+        (
+            'import XHideAccounts',
+            "once",
+            'package org.telegram.ui;\n',
+            'package org.telegram.ui;\n\nimport tw.nekomimi.nekogram.xmods.XHideAccounts;\n',
+        ),
+        (
+            'hide accounts: account list',
+            "once",
+            'if (PasscodeHelper.isAccountHidden(a)) continue;',
+            'if (PasscodeHelper.isAccountHidden(a) || XHideAccounts.isHidden(a)) continue;',
+        ),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java",
+    [
+        (
+            'import XHideAccounts',
+            "once",
+            'package org.telegram.ui.Components;\n',
+            'package org.telegram.ui.Components;\n\nimport tw.nekomimi.nekogram.xmods.XHideAccounts;\n',
+        ),
+        (
+            'hide accounts: account list',
+            "once",
+            'if (PasscodeHelper.isAccountHidden(a)) continue;',
+            'if (PasscodeHelper.isAccountHidden(a) || XHideAccounts.isHidden(a)) continue;',
+        ),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+    [
+        (
+            'import XHideAccounts',
+            "once",
+            'package org.telegram.ui;\n',
+            'package org.telegram.ui;\n\nimport tw.nekomimi.nekogram.xmods.XHideAccounts;\n',
+        ),
+        (
+            'hide accounts: account picker',
+            "once",
+            '            if (UserConfig.getInstance(a).isClientActivated()) {\n                accountNumbers.add(a);',
+            '            if (XHideAccounts.isHidden(a)) continue;\n            if (UserConfig.getInstance(a).isClientActivated()) {\n                accountNumbers.add(a);',
+        ),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/ui/OAuthSheet.java",
+    [
+        (
+            'import XHideAccounts',
+            "once",
+            'package org.telegram.ui;\n',
+            'package org.telegram.ui;\n\nimport tw.nekomimi.nekogram.xmods.XHideAccounts;\n',
+        ),
+        (
+            'hide accounts: account picker',
+            "once",
+            '            if (UserConfig.getInstance(a).isClientActivated() && ConnectionsManager.getInstance(a).isTestBackend() == testBackend) {\n',
+            '            if (XHideAccounts.isHidden(a)) continue;\n            if (UserConfig.getInstance(a).isClientActivated() && ConnectionsManager.getInstance(a).isTestBackend() == testBackend) {\n',
+        ),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/ui/WearAuthSheet.java",
+    [
+        (
+            'import XHideAccounts',
+            "once",
+            'package org.telegram.ui;\n',
+            'package org.telegram.ui;\n\nimport tw.nekomimi.nekogram.xmods.XHideAccounts;\n',
+        ),
+        (
+            'hide accounts: account picker',
+            "once",
+            '            if (UserConfig.getInstance(a).isClientActivated()) {\n',
+            '            if (XHideAccounts.isHidden(a)) continue;\n            if (UserConfig.getInstance(a).isClientActivated()) {\n',
+        ),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/tw/nekomimi/nekogram/ChatHistoryActivity.java",
+    [
+        (
+            'import XHideAccounts',
+            "once",
+            'package tw.nekomimi.nekogram;\n',
+            'package tw.nekomimi.nekogram;\n\nimport tw.nekomimi.nekogram.xmods.XHideAccounts;\n',
+        ),
+        (
+            'hide accounts: history account list',
+            "all",
+            '!PasscodeHelper.isAccountHidden(i)) {',
+            '!PasscodeHelper.isAccountHidden(i) && !XHideAccounts.isHidden(i)) {',
+        ),
+    ],
+)
+
+patch_file(
+    "TMessagesProj/src/main/java/org/telegram/ui/Cells/DrawerProfileCell.java",
+    [
+        (
+            'import XHideAccounts',
+            "once",
+            'package org.telegram.ui.Cells;\n',
+            'package org.telegram.ui.Cells;\n\nimport tw.nekomimi.nekogram.xmods.XHideAccounts;\n',
+        ),
+        (
+            'hide accounts: theme button long press',
+            "once",
+            '        darkThemeBackgroundView.setOnLongClickListener(e -> {\n',
+            '        darkThemeBackgroundView.setOnLongClickListener(e -> {\n            if (XHideAccounts.onThemeButtonLongPress(e)) {\n                return true;\n            }\n',
+        ),
+    ],
+)
+
+print("[NXF-Extended] All NXF-Extended source patches applied cleanly.")
 PYEOF

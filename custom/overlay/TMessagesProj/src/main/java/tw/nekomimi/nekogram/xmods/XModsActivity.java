@@ -43,6 +43,7 @@ public class XModsActivity extends BaseNekoXSettingsActivity {
     private final AbstractConfigCell addToFolderAllTabsRow = cellGroup.appendCell(new ConfigCellTextCheck(XModsConfig.addToFolderAllTabs, getString(R.string.xmodsAddToFolderAllTabsDesc)));
     private final AbstractConfigCell classicStoriesHeaderRow = cellGroup.appendCell(new ConfigCellTextCheck(XModsConfig.classicStoriesHeader, getString(R.string.xmodsClassicStoriesHeaderDesc)));
     private final AbstractConfigCell msgsDeleterEnabledRow = cellGroup.appendCell(new ConfigCellTextCheck(XModsConfig.msgsDeleterEnabled, getString(R.string.xmodsMsgsDeleterEnabledDesc)));
+    private final AbstractConfigCell hideAccountsRow = cellGroup.appendCell(new ConfigCellTextCheck(XModsConfig.hideAccountsEnabled, getString(R.string.xmodsHideAccountsDesc)));
     private final AbstractConfigCell dividerGeneral = cellGroup.appendCell(new ConfigCellDivider());
 
     private final AbstractConfigCell headerContacts = cellGroup.appendCell(new ConfigCellHeader(getString(R.string.XModsSectionContacts)));
@@ -218,7 +219,7 @@ public class XModsActivity extends BaseNekoXSettingsActivity {
         AlertDialog.Builder builder = new AlertDialog.Builder(context, resourceProvider);
         builder.setTitle(getString(R.string.XModsReset));
         builder.setMessage(getString(R.string.XModsResetConfirm));
-        builder.setPositiveButton(getString(R.string.OK), (d, w) -> {
+        builder.setPositiveButton(getString(R.string.Reset), (d, w) -> {
             XModsConfig.resetDefaults();
             if (listAdapter != null) {
                 listAdapter.notifyDataSetChanged();
@@ -226,7 +227,9 @@ public class XModsActivity extends BaseNekoXSettingsActivity {
             BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.XModsResetDone)).show();
         });
         builder.setNegativeButton(getString(R.string.Cancel), null);
-        showDialog(builder.create());
+        AlertDialog confirm = builder.create();
+        showDialog(confirm);
+        confirm.redPositive();
     }
 
     private class ListAdapter extends BaseListAdapter {
@@ -252,5 +255,11 @@ public class XModsActivity extends BaseNekoXSettingsActivity {
                 }
             }
         }
+    }
+
+    @Override
+    public void onFragmentDestroy() {
+        super.onFragmentDestroy();
+        XHideAccounts.refresh();
     }
 }

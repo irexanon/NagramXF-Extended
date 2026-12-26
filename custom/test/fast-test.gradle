@@ -1,0 +1,15 @@
+
+androidComponents {
+    beforeVariants(selector().all()) { v ->
+        if (!v.name.toLowerCase().contains('plugin')) v.enable = false
+    }
+}
+android {
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+    lint { checkReleaseBuilds false }
+}
