@@ -54,7 +54,7 @@ This repository holds patches that are applied to NagramXF at build time and aut
 
 | Workflow | Use |
 |---|---|
-| `xmods-release.yml` | Builds and publishes a release |
+| `build.yml` | Builds and publishes a release |
 | `instant.yml` | Quick test build |
 
 Add these under **Settings → Secrets and variables → Actions**: `TELEGRAM_APP_ID`, `TELEGRAM_APP_HASH`, `KEYSTORE_BASE64`, `KEYSTORE_PASS`, `ALIAS_NAME`, `ALIAS_PASS`.
